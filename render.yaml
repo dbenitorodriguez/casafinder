@@ -3,7 +3,7 @@ services:
     name: casafinder
     runtime: node
     plan: free
-    buildCommand: npm install && npx prisma generate && npm run build
+    buildCommand: npm install && npx prisma generate && ([ -n "$DATABASE_URL" ] && npx prisma db push || true) && npm run build
     startCommand: npm run start --workspace=@casafinder/web
     envVars:
       - key: NODE_VERSION
