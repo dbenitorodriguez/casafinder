@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id            String       @id @default(cuid())
+  externalId    String?
+  source        Source
+  sourceUrl     String
+  title         String
+  description   String?
+  price         Int
+  rooms         Int?
+  bathrooms     Int?
+  size          Int?
+  plotSize      Int?
+  propertyType  PropertyType
+  town          String
+  province      String       @default("Madrid")
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  distanceToRef Float?
+  contact       String?
+  imageUrls     String[]
+  cadastralRef  String?
+  yearBuilt     Int?
+  bankDiscount  Float?
+  auctionEndDate DateTime?
+  isActive      Boolean      @default(true)
+  firstSeenAt   DateTime     @default(now())
+  lastSeenAt    DateTime     @default(now()) @updatedAt
+  
+  priceHistory  PriceChange[]
+  favorites     Favorite[]
+  
+  @@unique([source, externalId])
+  @@index([distanceToRef, price])
+  @@index([town])
+  @@index([isActive])
+  @@index([price])
+  @@index([source])
+}
+
+model PriceChange {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  oldPrice   Int
+  newPrice   Int
+  changedAt  DateTime @default(now())
+  
+  @@index([propertyId])
+}
+
+model Favorite {
+  id         String        @id @default(cuid())
+  propertyId String
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level      FavoriteLevel
+  notes      String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  
+  @@unique([propertyId, userId])
+  @@index([userId])
+  @@index([level])
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  name      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  
+  favorites Favorite[]
+}
+
+model SearchRun {
+  id             String   @id @default(cuid())
+  source         Source
+  startedAt      DateTime @default(now())
+  completedAt    DateTime?
+  propertiesFound Int     @default(0)
+  propertiesNew   Int     @default(0)
+  priceChanges    Int     @default(0)
+  errors          String?
+  status          SearchRunStatus @default(RUNNING)
+  
+  @@index([source])
+  @@index([startedAt])
+}
+
+enum Source {
+  IDEALISTA
+  FOTOCASA
+  PISOS
+  BOE_SUBASTAS
+  SOLVIA
+  HAYA
+  SERVIHABITAT
+  ALTAMIRA
+  ALISEDA
+  SAREB
+}
+
+enum PropertyType {
+  CHALET
+  CASA
+  ADOSADO
+  PAREADO
+  FINCA
+  PISO
+  OTRO
+}
+
+enum FavoriteLevel {
+  ME_GUSTA
+  ME_ENCANTA
+  PARA_VER
+}
+
+enum SearchRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}

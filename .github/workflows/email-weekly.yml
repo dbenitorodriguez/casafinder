@@ -1,0 +1,38 @@
+name: 📧 CasaFinder - Informe Semanal por Email
+
+on:
+  schedule:
+    # Ejecutar todos los lunes a las 08:00 UTC (09:00 hora peninsular española)
+    - cron: '0 8 * * 1'
+  workflow_dispatch: # Permite disparar el envío de prueba en cualquier momento
+
+jobs:
+  weekly-email:
+    name: Enviar Informe Semanal por Correo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar cliente de Prisma
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Generar y enviar informe por correo
+        run: npm run email --workspace=@casafinder/agent
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

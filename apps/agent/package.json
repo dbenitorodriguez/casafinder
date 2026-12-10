@@ -1,0 +1,25 @@
+{
+  "name": "@casafinder/agent",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/run-scrape.ts",
+  "scripts": {
+    "scrape": "tsx src/run-scrape.ts",
+    "email": "tsx src/run-email.ts"
+  },
+  "dependencies": {
+    "@casafinder/shared": "*",
+    "@prisma/client": "^5.0.0",
+    "crawlee": "^3.8.0",
+    "dotenv": "^16.4.5",
+    "nodemailer": "^6.9.11",
+    "playwright": "^1.42.0",
+    "tsx": "^4.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/nodemailer": "^6.4.14",
+    "prisma": "^5.0.0",
+    "typescript": "^5.4.0"
+  }
+}

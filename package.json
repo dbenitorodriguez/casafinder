@@ -1,0 +1,20 @@
+{
+  "name": "casafinder",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@casafinder/web",
+    "build": "npm run build --workspace=@casafinder/web",
+    "start": "npm run start --workspace=@casafinder/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "scrape": "npm run scrape --workspace=@casafinder/agent",
+    "email": "npm run email --workspace=@casafinder/agent",
+    "db:generate": "npx prisma generate",
+    "db:push": "npx prisma db push",
+    "db:seed": "npx tsx prisma/seed.ts"
+  }
+}
